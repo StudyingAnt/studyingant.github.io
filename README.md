@@ -96,6 +96,14 @@ is used. The site does not include analytics or collect form submissions.
 
 ## Deployment and migration
 
+The History Atlas lives at `/history-atlas/`. Build it from the maintained
+`StudyingAnt/my_history_notes` checkout with `npm run build:pages` and update
+`vendor/history-atlas.tar.gz` from `dist-pages/` when releasing an atlas change.
+The archive includes a `release.json` with the atlas version and source commit.
+The development and build scripts unpack the archive into `public/history-atlas/`
+and Astro includes it in the Pages deployment. The atlas uses a static catalog
+and map files included in the release.
+
 Open a PR targeting `main`. GitHub Actions checks types, builds the site, and
 runs browser tests on PRs without deploying. After review and merge, the same
 workflow uploads `dist/` and deploys using the existing GitHub Pages environment.

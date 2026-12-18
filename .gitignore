@@ -1,5 +1,7 @@
 node_modules/
 dist/
+/public/history-atlas/
+/.history-atlas-*/
 .astro/
 playwright-report/
 test-results/

@@ -18,6 +18,7 @@ const t = copy[lang];
 const s = sections[lang];
 const notice = translated ? translationNotice(lang) : undefined;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const atlasHref = lang === 'ko' ? '/history-atlas/' : '/history-atlas/?lang=en';
 ---
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-CN' : lang} dir={lang === 'ar' || lang === 'fa' ? 'rtl' : 'ltr'}>
@@ -50,6 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <a href={`${homePath(lang)}#writing`}>{s.writing}</a>
           <a href={`${homePath(lang)}#philosophy`}>{t.about}</a>
           <a href={`${homePath(lang)}#interests`}>{academic[lang].interests}</a>
+          <a href={atlasHref} lang={lang === 'ko' ? 'ko' : 'en'} dir="ltr">{lang === 'ko' ? '세계사 아틀라스' : 'History Atlas'}</a>
           <a href={`${homePath(lang)}#contact`}>{t.contact}</a>
         </nav>
         {translated && <div class="language-picker">

@@ -2,6 +2,21 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { languages, homePath } from '../src/data/languages';
 
+test('the homepage opens the atlas with data and borders under its own path', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'History Atlas' }).click();
+  await expect(page).toHaveURL(/\/history-atlas\/\?lang=en$/);
+  await expect(page.getByRole('searchbox', { name: 'Search records' })).toBeVisible();
+  await expect(page.locator('#find-polity')).toContainText('Polities');
+
+  await page.goto('/ko/');
+  await page.getByRole('link', { name: '세계사 아틀라스' }).click();
+  await expect(page).toHaveURL(/\/history-atlas\/$/);
+  await expect(page.getByRole('searchbox', { name: '기록 검색' })).toBeVisible();
+  await page.goto('/history-atlas/?year=1275&focus=east-asia');
+  await expect(page.locator('.boundary-status')).toContainText('1259');
+});
+
 test('all languages render, have reciprocal links, and fit mobile screens', async ({ page }) => {
   for (const language of languages) {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -137,7 +152,9 @@ test('Noto fonts load from this site for every script, on headings and body', as
   ]) {
     const failedFonts: string[] = [];
     const watchFonts = (response: import('@playwright/test').Response) => {
-      if (response.url().includes('.woff2') && !response.ok()) failedFonts.push(response.url());
+      if (response.url().includes('.woff2') && !response.ok() && response.status() !== 304) {
+        failedFonts.push(response.url());
+      }
     };
     page.on('response', watchFonts);
     await page.goto(path);
