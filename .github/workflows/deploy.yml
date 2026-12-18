@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    outputs:
+      atlas_revision: ${{ steps.atlas.outputs.revision }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +31,9 @@ jobs:
         run: npm run check
       - name: Build static site
         run: npm run build
+      - name: Read the atlas release
+        id: atlas
+        run: node -p '"revision=" + require("./dist/history-atlas/release.json").revision' >> "$GITHUB_OUTPUT"
       - name: Install test browser
         run: npx playwright install --with-deps chromium
       - name: Check routes, language switching, and mobile layout
@@ -53,3 +58,20 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the public atlas
+        env:
+          ATLAS_REVISION: ${{ needs.build.outputs.atlas_revision }}
+        run: |
+          atlas_url=https://www.joonhyunsong.kr/history-atlas
+          for attempt in {1..24}; do
+            if curl --fail --silent --show-error --max-time 10 "$atlas_url/release.json" \
+              | jq -e --arg revision "$ATLAS_REVISION" '.revision == $revision' >/dev/null; then
+              curl --fail --silent --show-error --max-time 15 "$atlas_url/" | grep -F 'data-catalog-url="./catalog.json"'
+              curl --fail --silent --show-error --max-time 20 "$atlas_url/catalog.json" \
+                | jq -e '.records | length > 0' >/dev/null
+              exit 0
+            fi
+            sleep 5
+          done
+          printf 'Public atlas did not serve revision %s\n' "$ATLAS_REVISION" >&2
+          exit 1
